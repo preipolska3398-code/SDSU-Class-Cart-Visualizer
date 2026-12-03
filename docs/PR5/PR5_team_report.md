@@ -67,3 +67,5 @@ I will implement `scheduleConflict.js` to convert supported day codes and AM/PM 
 ### Mehla Abebe - Popup Conflict Warning UI
 
 ### Carissa Chen - Edge-Case Messaging and Regression Tests
+
+I will write regression tests that run the real scraping code on saved my.SDSU pages (cart and enrolled schedule, with personal info removed), covering a normal cart, an empty cart, a TBA class, and a known conflict pair, once Julian exports the scraping helpers. I will also add popup status messages for edge cases, like when enrolled classes can't be loaded, so students don't see a false "no conflicts." I will coordinate the messages with Mehla and run the full test suite after every merge before Dec 10.
