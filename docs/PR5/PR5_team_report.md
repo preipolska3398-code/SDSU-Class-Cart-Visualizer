@@ -58,6 +58,7 @@ Note Add a screenshot to the board when everyone is done
 ## 5. Build Plan
 
 ### Julian Saquic - Enrolled Schedule Scraping
+I will update `content.js` (and `manifest.json` if `chrome.storage.local` permissions are needed) to extract currently enrolled course names, days, and meeting times from my.SDSU (`cmsweb.cms.sdsu.edu`) alongside the existing shopping cart scraper. If PeopleSoft renders the enrolled schedule on a separate view or tab from the shopping cart, I will cache the parsed enrolled classes in `chrome.storage.local` so the popup can retrieve them reliably without losing state. I will coordinate the exact course object schema with Zachary before integration so our scraped schedule strings pass cleanly into `scheduleConflict.js`, and I will export pure scraping helper functions so Carissa can run fixture-based unit tests (`npm test`) ahead of the December 10 deadline
 
 ### Zachary Soriano - Time-Range Parsing and Conflict Logic
 

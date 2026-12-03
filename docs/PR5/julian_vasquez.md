@@ -30,6 +30,14 @@
 * **Management (Contingency plan):** Implement a lightweight `chrome.storage.local` persistence step (adding `"storage"` back to `manifest.json`) that saves enrolled courses when the user opens "My Class Schedule" and prompts the user in `popup.js` to visit their schedule tab once if no cached schedule is found.
 * **Status:** Open
 
+### Risk 2: Fragile Schedule String Formats & Multi-Session Course Rows
+* **Owner:** Julian Saquic
+* **Response:** Mitigate
+* **Mitigation (What I do now):** Standardize and trim scraped schedule strings in `content.js` using defensive cell indexing and agree on an explicit raw-data contract with Zachary (`scheduleConflict.js`) before coding, passing unscheduled (`"TBA"`), empty, or multi-line lecture/lab strings cleanly so they never throw exceptions.
+* **Monitoring (Trigger):** Unit tests in `tests/` fail on `"TBA"`, multi-line lecture/lab schedule cells, or rows with missing columns, or `content.js` throws a `TypeError` when scraping sample my.SDSU HTML tables.
+* **Management (Contingency plan):** Normalize unreadable or multi-session schedule strings into an explicit `"UNPARSABLE"` / `"TBA"` flag in `content.js` so `scheduleConflict.js` safely skips conflict checking on that row and `popup.js` shows a neutral "Schedule cannot be checked" note instead of crashing or showing false conflicts.
+* **Status:** Open
+
 ---
 
 ## AI Disclosure
