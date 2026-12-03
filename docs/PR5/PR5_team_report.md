@@ -41,6 +41,28 @@
 
 2. 
 
+3. **ZS-R2 - Teammates build against different component interfaces (Exposure: 1.00 days | P: 0.50, Impact: 3, Cost: 2 days | Owner: Zachary Soriano):**
+   *Why it ranks in the current top three:* Scraping, conflict detection, and popup warnings are assigned to different teammates. If we choose incompatible field names or return types, the components could pass their individual tests but fail when connected, requiring coordinated rework. Its exposure is third highest in the current risk register. Zachary will coordinate shared input/output examples and an early integration check, watching for incompatible fields or return types. If a mismatch occurs, he will coordinate the interface decision, estimate the rework, and update the register. ZS-R1, the back-to-back comparison risk, currently ranks below it at 0.40 days of exposure.
+
 ---
 
 ## 3. Change Control
+
+Record each change request into a github issue and describe the intended behavior, why it is important/needed, and any acceptance criteria it would change. Component owners that are effected may estimate the extra work in days. Team reviews estimate ad decides to approve or reject the request, recording the decision inside of the issue. Any approved changes we update the scope, build plan, risk register, and any calculations for probabilities, costs, and exposures.
+
+
+## 4. Board Snapshot
+![Screenshot](./screenshots/board.png) 
+
+Note Add a screenshot to the board when everyone is done
+## 5. Build Plan
+
+### Julian Saquic - Enrolled Schedule Scraping
+
+### Zachary Soriano - Time-Range Parsing and Conflict Logic
+
+I will implement `scheduleConflict.js` to convert supported day codes and AM/PM time ranges into comparable meeting intervals and identify overlaps between shopping-cart and enrolled courses. I will compare only meetings on shared days and use strict time comparisons so back-to-back classes are not flagged as conflicts. I will coordinate the input fields and conflict-result format with the scraping and popup owners before integration. My checks will cover real overlaps, different meeting days, back-to-back classes, identical intervals, contained intervals, and TBA or missing schedules; schedules that cannot be checked will be represented explicitly for the popup's status messaging. I will provide the agreed conflict details to the popup owner and work with the regression-test owner to verify the integrated behavior before the build deadline.
+
+### Mehla Abebe - Popup Conflict Warning UI
+
+### Carissa Chen - Edge-Case Messaging and Regression Tests
