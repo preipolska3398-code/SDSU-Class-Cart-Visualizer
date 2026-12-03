@@ -53,7 +53,7 @@ Record each change request into a github issue and describe the intended behavio
 
 
 ## 4. Board Snapshot
-
+![Screenshot](./screenshots/board.png)
 
 
 ## 5. Build Plan
