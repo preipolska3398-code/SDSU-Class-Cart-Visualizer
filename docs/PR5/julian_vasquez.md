@@ -11,7 +11,7 @@
 * **Exposure:** 2.60 days
 
 ### Risk 2: Fragile Schedule String Formats & Multi-Session Course Rows
-* **Risk (CTC):** Given that SDSU PeopleSoft schedule cells combine days, start/end times, and irregular formats (such as `"TBA"`, multi-line lecture/lab rows, or missing cells that previously caused Issue #86), then there is concern that inconsistent schedule strings extracted by `content.js` will fail to parse cleanly into `scheduleConflict.js`, producing false conflict warnings or uncaught runtime errors.
+* **Risk (CTC):** Given that SDSU PeopleSoft schedule cells combine days, start/end times, and irregular formats, then there is concern that inconsistent schedule strings extracted by `content.js` will fail to parse cleanly into `scheduleConflict.js`, producing false conflict warnings or uncaught runtime errors.
 * **Category:** Technical
 * **Probability (P):** 0.50
 * **Impact:** 2 (Critical)
