@@ -38,4 +38,4 @@ CC-R1 costs more because fixing it means saving my.SDSU pages as test fixtures, 
 
 CC-R2 is below the cutoff, so it does not need a full RMMM plan. I'm watching for it: the trigger is the popup showing the cart classes with no warning and no message, even though it couldn't load the student's enrolled classes. My edge-case messaging work covers this case.
 
-**AI disclosure:** Used Claude (Anthropic) to review the repo and our team's PR5 files, help word and size my risks, and draft my RMMM plan, which I reviewed and edited.
+**AI disclosure:** Used Claude to review the repo and our team's PR5 file
