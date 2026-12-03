@@ -37,9 +37,10 @@
 ## 2. Top Risks
 
 1. **JS-R01 — PeopleSoft DOM & View Visibility for Enrolled Classes in `content.js` (Exposure: 2.60 days | P: 0.65, Impact: 2, Cost: 4 days | Owner: Julian Saquic):**  
-   *Why it ranks highest:* `content.js` currently scrapes shopping cart elements from the active tab's DOM, whereas PeopleSoft renders currently enrolled classes under different element IDs or on a separate sub-tab. Because every downstream module (`scheduleConflict.js` and `popup.js`) depends on receiving valid enrolled course data, failing to extract enrolled schedules would block the entire feature.
+   *Why it ranks in the current top three:* `content.js` currently scrapes shopping cart elements from the active tab's DOM, whereas PeopleSoft renders currently enrolled classes under different element IDs or on a separate sub-tab. Because every downstream module (`scheduleConflict.js` and `popup.js`) depends on receiving valid enrolled course data, failing to extract enrolled schedules would block the entire feature.
 
-2. 
+2. 2. **RJS-R02 — Fragile Schedule String Formats and Multi-Session Course Rows (Exposure: 1.50 days | P: 0.50, Impact: 2, Cost: 3 days | Owner: Julian Saquic):**  
+   *Why it ranks in the current top three:*  SDSU PeopleSoft schedule cells may combine meeting days, start and end times, multiple locations, and irregular or multi-session formats in one string. Because `content.js` must extract this information and pass it to `scheduleConflict.js`, inconsistent schedule strings could fail to parse correctly, produce false conflict warnings, miss actual conflicts, or cause uncaught runtime errors. 
 
 3. **ZS-R2 - Teammates build against different component interfaces (Exposure: 1.00 days | P: 0.50, Impact: 3, Cost: 2 days | Owner: Zachary Soriano):**
    *Why it ranks in the current top three:* Scraping, conflict detection, and popup warnings are assigned to different teammates. If we choose incompatible field names or return types, the components could pass their individual tests but fail when connected, requiring coordinated rework. Its exposure is third highest in the current risk register. Zachary will coordinate shared input/output examples and an early integration check, watching for incompatible fields or return types. If a mismatch occurs, he will coordinate the interface decision, estimate the rework, and update the register. ZS-R1, the back-to-back comparison risk, currently ranks below it at 0.40 days of exposure.
@@ -52,9 +53,9 @@ Record each change request into a github issue and describe the intended behavio
 
 
 ## 4. Board Snapshot
-![Screenshot](./screenshots/board.png) 
 
-Note Add a screenshot to the board when everyone is done
+
+
 ## 5. Build Plan
 
 ### Julian Saquic - Enrolled Schedule Scraping
@@ -64,6 +65,7 @@ I will update `content.js` (and `manifest.json` if `chrome.storage.local` permis
 
 I will implement `scheduleConflict.js` to convert supported day codes and AM/PM time ranges into comparable meeting intervals and identify overlaps between shopping-cart and enrolled courses. I will compare only meetings on shared days and use strict time comparisons so back-to-back classes are not flagged as conflicts. I will coordinate the input fields and conflict-result format with the scraping and popup owners before integration. My checks will cover real overlaps, different meeting days, back-to-back classes, identical intervals, contained intervals, and TBA or missing schedules; schedules that cannot be checked will be represented explicitly for the popup's status messaging. I will provide the agreed conflict details to the popup owner and work with the regression-test owner to verify the integrated behavior before the build deadline.
 
-### Mehla Abebe - Popup Conflict Warning UI
+### Mehla Abebe – Popup Conflict Warning UI
+- I will build the frontend portion of the scheduling-conflict message while ensuring that it does not disrupt the current popup layout. The message will include links that direct users to useful next steps, improving the user experience when a schedule conflict occurs. The information will be organized and readable rather than displayed as a continuous list of links and details.
 
 ### Carissa Chen - Edge-Case Messaging and Regression Tests
