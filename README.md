@@ -45,6 +45,8 @@ The extension gets the professor name from the SDSU page, searches Rate My Profe
 
 - If you work on branches and need to test things, you should go to the chrome://extensions again and relaod the extension to make sure it is updated. After that you also need to reopen the sdsu website (reload is not enough).
 
+- No changes were made to README when received. The setup process is simple and direct. 
+
 
 ## How to run the tests
 
