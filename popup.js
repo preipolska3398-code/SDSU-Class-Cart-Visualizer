@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             chrome.runtime.lastError
                         );
 
-                        // Issue #69: tell logged-out users to log in
+                        //Issue #69: tell logged-out users to log in
                         container.textContent =
                             getConnectionErrorMessage(tabs[0].url);
 
@@ -37,6 +37,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
 
                     container.innerHTML = "";
+
+                    //Issue #99: tell the student if enrolled classes weren't loaded,
+                    //so a missing conflict warning isn't read as "no conflicts"
+                    const enrolledStatus =
+                        getEnrolledStatusMessage(response.enrolledClasses);
+
+                    if (enrolledStatus) {
+                        const status = document.createElement("p");
+                        status.className = "enrolled-status";
+                        status.textContent = enrolledStatus;
+                        container.appendChild(status);
+                    }
 
                     classes.forEach((course) => {
                         const courseDiv =
@@ -64,6 +76,16 @@ document.addEventListener("DOMContentLoaded", () => {
                             schedule.textContent = "Schedule: " + course.schedule;
                             courseDiv.appendChild(schedule);
                         }
+
+                        //Issue #99: note when a meeting time is TBA
+                        const scheduleNote = getScheduleNote(course.schedule);
+
+                        if (scheduleNote) {
+                            const note = document.createElement("p");
+                            note.className = "schedule-note";
+                            note.textContent = scheduleNote;
+                            courseDiv.appendChild(note);
+                        }
                        
                         if (course.room) {
                             const room = document.createElement("p");
@@ -83,8 +105,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                         container.appendChild(courseDiv);
 
-                        // Do not show an RMP link
-                        // if no professor is assigned.
+                        //Do not show an RMP link if no professor is assigned.
                         const normalizedProf = (course.professor || "")
                             .trim()
                             .toLowerCase();
@@ -184,16 +205,14 @@ document.addEventListener("DOMContentLoaded", () => {
                                         "/professor/"
                                     )
                                 ) {
-                                    // Direct profile found,
-                                    // only show the link.
+                                    //Direct profile found, only show the link.
                                     rmpStatus.textContent =
                                         "";
 
                                     link.textContent =
                                         "Open Rate My Professor";
                                 } else {
-                                    // No direct profile found,
-                                    // show message and search link.
+                                    //No direct profile found, show message and search link.
                                     rmpStatus.textContent =
                                         "Professor profile not found.";
 
