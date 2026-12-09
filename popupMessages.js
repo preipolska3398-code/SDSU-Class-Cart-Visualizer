@@ -19,7 +19,23 @@ function getConnectionErrorMessage(tabUrl) {
     return "Could not connect to SDSU page.";
 }
 
+//Issue #99: status message shown under the class list about enrolled classes
+//(not built yet: shows nothing)
+function getEnrolledStatusMessage(enrolledClasses) {
+    return "";
+}
+
+//Issue #99: note shown on a class card when its meeting time is TBA
+//(not built yet: shows nothing)
+function getScheduleNote(schedule) {
+    return "";
+}
+
 //lets the Node tests load this file (Chrome ignores this line)
 if (typeof module !== "undefined") {
-    module.exports = { getConnectionErrorMessage };
+    module.exports = {
+        getConnectionErrorMessage,
+        getEnrolledStatusMessage,
+        getScheduleNote
+    };
 }
