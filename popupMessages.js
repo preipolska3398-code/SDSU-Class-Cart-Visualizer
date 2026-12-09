@@ -19,16 +19,36 @@ function getConnectionErrorMessage(tabUrl) {
     return "Could not connect to SDSU page.";
 }
 
-//Issue #99: status message shown under the class list about enrolled classes
-//(not built yet: shows nothing)
+//Issue #99 (PR5 acceptance criterion 3): if enrolled classes were not loaded,
+//say so, so students don't read a missing warning as "no conflicts" (risk CC-R2).
 function getEnrolledStatusMessage(enrolledClasses) {
+    if (!Array.isArray(enrolledClasses)) {
+        return "Your enrolled classes couldn't be loaded, so conflicts weren't checked. Open My Class Schedule on my.SDSU, then try again.";
+    }
+
+    if (enrolledClasses.length === 0) {
+        return "No enrolled classes found, so there are no conflicts to check.";
+    }
+
     return "";
 }
 
-//Issue #99: note shown on a class card when its meeting time is TBA
-//(not built yet: shows nothing)
+//Issue #99 (PR5 acceptance criterion 2): a TBA meeting time can't be compared,
+//so tell the student instead of showing a false conflict or nothing at all.
 function getScheduleNote(schedule) {
-    return "";
+    const text = (schedule || "").trim();
+
+    if (!/\bTBA\b|to be announced/i.test(text)) {
+        return "";
+    }
+
+    const hasTime = /\d{1,2}:\d{2}\s*[AP]M/i.test(text);
+
+    if (hasTime) {
+        return "Part of this meeting time is TBA, so that part can't be checked for conflicts.";
+    }
+
+    return "Meeting time is TBA, so this class can't be checked for conflicts.";
 }
 
 //lets the Node tests load this file (Chrome ignores this line)
