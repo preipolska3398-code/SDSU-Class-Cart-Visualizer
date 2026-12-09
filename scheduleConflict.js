@@ -80,6 +80,42 @@ function parseSchedule(schedule) {
     return meetings;
 }
 
+function meetingsOverlap(cartMeeting, enrolledMeeting) {
+    const sharedDay = cartMeeting.days.some((day) => enrolledMeeting.days.includes(day));
+    // strict comparisons let one class start exactly when the other ends.
+    return sharedDay &&
+        cartMeeting.start < enrolledMeeting.end &&
+        enrolledMeeting.start < cartMeeting.end;
+}
+
+function checkCourseConflicts(cartCourse, enrolledCourses) {
+    const cartMeetings = parseSchedule(cartCourse?.schedule);
+    if (!cartMeetings || !Array.isArray(enrolledCourses)) {
+        return { checkable: false, conflicts: [] };
+    }
+
+    const conflicts = [];
+    let checkable = true;
+
+    for (const enrolledCourse of enrolledCourses) {
+        const enrolledMeetings = parseSchedule(enrolledCourse?.schedule);
+        if (!enrolledMeetings) {
+            // keep any conflicts we can confirm even if another schedule is missing.
+            checkable = false;
+            continue;
+        }
+
+        const hasOverlap = cartMeetings.some((cartMeeting) =>
+            enrolledMeetings.some((enrolledMeeting) => meetingsOverlap(cartMeeting, enrolledMeeting))
+        );
+        if (hasOverlap) {
+            conflicts.push(enrolledCourse);
+        }
+    }
+
+    return { checkable, conflicts };
+}
+
 if (typeof module !== "undefined" && module.exports) {
-    module.exports = { parseSchedule };
+    module.exports = { parseSchedule, checkCourseConflicts };
 }
