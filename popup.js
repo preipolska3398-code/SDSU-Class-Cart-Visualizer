@@ -55,17 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             document.createElement("div");
 
                         courseDiv.className = "course";
-                        const scheduleNote = getScheduleNote(course.schedule);
-
-                            if (scheduleNote) {
-                                const tbaWarning = document.createElement("p");
-
-                                tbaWarning.className = "tba-warning";
-                                tbaWarning.textContent =
-                                    "TBA Class - Scheduling Conflict May Occur";
-
-                                courseDiv.appendChild(tbaWarning);
-                            }
+                    
 
                         const className =
                             document.createElement("p");
@@ -107,6 +97,15 @@ document.addEventListener("DOMContentLoaded", () => {
                         }
 
                         //Issue #99: note when a meeting time is TBA
+                        const scheduleNote = getScheduleNote(course.schedule);
+
+                    if (scheduleNote) {
+                    const note = document.createElement("p");
+                    note.className = "schedule-note";
+                    note.textContent = scheduleNote;
+                    courseDiv.appendChild(note);
+                    }
+
         
                        
                         if (course.room) {
