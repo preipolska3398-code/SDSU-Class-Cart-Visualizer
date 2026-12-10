@@ -24,6 +24,7 @@ After implementation:
 
 ## 4. Full Suite
 
+![Full test suite on main](screenshots/julian_saquic_full_suite.png)
 
 ## 5. My Risk
 
