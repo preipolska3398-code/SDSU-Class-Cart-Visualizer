@@ -118,17 +118,32 @@ function scrapeEnrolledClassesFromDom() {
             .replace(/\s+/g, " ")
             .trim();
 
-        const days = text.match(/Days:\s*(.*?)\s*Times:/i)?.[1] || "";
-        const times = text.match(/Times:\s*(.*?)\s*Room/i)?.[1] || "";
         const className = courseHeadings[index]
             ? courseHeadings[index].textContent.replace("Class Details -", "").trim()
             : `Enrolled Class ${index + 1}`;
-        const normalizedDays = normalizeDayNames(days);
-        const schedule = `${normalizedDays}\n${times}`.trim();
+
+        // Match every Days: ... Times: ... Room segment (handles hybrid + async parts)
+        const meetingMatches = [
+            ...text.matchAll(/Days:\s*(.*?)\s*Times:\s*(.*?)\s*Room\b/gi)
+        ];
+
+        const meetings = meetingMatches
+            .map((match) => {
+                const rawDays = (match[1] || "").trim();
+                const rawTimes = (match[2] || "").trim();
+
+                if (/asynchronous|tba|to\s*be\s*announced/i.test(`${rawDays} ${rawTimes}`)) {
+                    return "";
+                }
+
+                const normalizedDays = normalizeDayNames(rawDays);
+                return `${normalizedDays}\n${rawTimes}`.trim();
+            })
+            .filter(Boolean);
 
         enrolled.push({
             className: className,
-            schedule: schedule
+            schedule: meetings.join("\n")
         });
     });
 
@@ -230,7 +245,6 @@ if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage)
             if (request.action === "requestData") {
                 const classes = getShoppingCartClasses();
 
-                // Ignore frames that do not hold the shopping cart table
                 if (classes.length === 0 && window !== window.top) {
                     return false;
                 }

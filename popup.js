@@ -55,7 +55,6 @@ document.addEventListener("DOMContentLoaded", () => {
                             document.createElement("div");
 
                         courseDiv.className = "course";
-                    
 
                         const className =
                             document.createElement("p");
@@ -68,24 +67,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
                         professor.textContent =
                             "Professor: " + course.professor;
-                        
-                        const conflictResult = 
+
+                        const conflictResult =
                             course.conflictResult;
-                        
+
                         const conflictWarningText =
                             createConflictWarning(course, conflictResult);
 
                         if (conflictWarningText) {
-                                // if warning message given create a new paragraph p
                             const warning = document.createElement("p");
                             warning.className = "conflict-warning";
                             warning.textContent = conflictWarningText;
 
-                            // display
-
                             courseDiv.appendChild(warning);
                         }
-
 
                         courseDiv.appendChild(className);
 
@@ -99,22 +94,19 @@ document.addEventListener("DOMContentLoaded", () => {
                         //Issue #99: note when a meeting time is TBA
                         const scheduleNote = getScheduleNote(course.schedule);
 
-                    if (scheduleNote) {
-                    const note = document.createElement("p");
-                    note.className = "schedule-note";
-                    note.textContent = scheduleNote;
-                    courseDiv.appendChild(note);
-                    }
+                        if (scheduleNote) {
+                            const note = document.createElement("p");
+                            note.className = "schedule-note";
+                            note.textContent = scheduleNote;
+                            courseDiv.appendChild(note);
+                        }
 
-        
-                       
                         if (course.room) {
                             const room = document.createElement("p");
                             room.className = "room";
                             room.textContent = "Room: " + course.room;
                             courseDiv.appendChild(room);
                         }
-                        
 
                         if (course.seats) {
                             const seats = document.createElement("p");
@@ -159,10 +151,9 @@ document.addEventListener("DOMContentLoaded", () => {
                                 if (
                                     chrome.runtime.lastError
                                 ) {
-                                   console.error(
+                                    console.error(
                                         chrome.runtime.lastError
                                     );
-                                
 
                                     showSearchLink(
                                         courseDiv,
@@ -279,38 +270,20 @@ function showSearchLink(
 }
 
 function createConflictWarning(cartCourse, conflictResult) {
-    // The schedule can be checked and no enrolled classes in conflict array
-    if (
-        conflictResult.checkable === true &&
-        conflictResult.conflicts.length === 0
-    ) 
-    {
+    if (!conflictResult) {
         return "";
     }
 
-    //  The schedule can be checked and enrolled classes in conflict array
-    else if 
-    (
-        conflictResult.checkable === true &&
-        conflictResult.conflicts.length > 0
-    ) 
-    {
-        const conflictingCourse =
-            conflictResult.conflicts[0];
+    // Show any confirmed conflict even if another enrolled class had an uncheckable/async part
+    if (Array.isArray(conflictResult.conflicts) && conflictResult.conflicts.length > 0) {
+        const conflictingCourse = conflictResult.conflicts[0];
 
-        
-            return (
+        return (
             "WARNING: SCHEDULE CONFLICT WITH ENROLLED CLASS: " +
-            conflictingCourse.className + " (" + 
+            conflictingCourse.className + " (" +
             conflictingCourse.schedule +
             ")"
         );
-    }
-
-    // The schedule could not be checked.
-    else if (conflictResult.checkable === false) 
-    {
-        return "";
     }
 
     return "";
