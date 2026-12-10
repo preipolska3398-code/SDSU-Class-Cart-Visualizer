@@ -200,11 +200,26 @@ async function resolveEnrolledClasses() {
 }
 
 if (typeof module === "undefined" && typeof document !== "undefined") {
-    if (document.readyState !== "loading") {
+    const cacheIfEnrolledVisible = () => {
         getEnrolledClasses();
+    };
+
+    if (document.readyState !== "loading") {
+        cacheIfEnrolledVisible();
     } else {
-        document.addEventListener("DOMContentLoaded", () => {
-            getEnrolledClasses();
+        document.addEventListener("DOMContentLoaded", cacheIfEnrolledVisible);
+    }
+
+    if (typeof MutationObserver !== "undefined") {
+        const observer = new MutationObserver(() => {
+            if (document.querySelector('[id*="divSTDNT_ENRL_SSVW$"]')) {
+                cacheIfEnrolledVisible();
+            }
+        });
+
+        observer.observe(document.documentElement, {
+            childList: true,
+            subtree: true
         });
     }
 }
@@ -213,8 +228,14 @@ if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage)
     chrome.runtime.onMessage.addListener(
         (request, sender, sendResponse) => {
             if (request.action === "requestData") {
+                const classes = getShoppingCartClasses();
+
+                // Ignore frames that do not hold the shopping cart table
+                if (classes.length === 0 && window !== window.top) {
+                    return false;
+                }
+
                 resolveEnrolledClasses().then((enrolledClasses) => {
-                    const classes = getShoppingCartClasses();
                     const conflictChecker =
                         typeof checkCourseConflicts === "function"
                             ? checkCourseConflicts

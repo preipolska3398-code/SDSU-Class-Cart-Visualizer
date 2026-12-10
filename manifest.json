@@ -29,12 +29,11 @@
       "matches": [
         "https://cmsweb.cms.sdsu.edu/*"
       ],
-
+      "all_frames": true,
       "js": [
         "scheduleConflict.js",
         "content.js"
       ],
-
       "run_at": "document_idle"
     }
   ]
