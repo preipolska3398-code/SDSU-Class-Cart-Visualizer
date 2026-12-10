@@ -8,7 +8,8 @@ Your full name and team number as the heading. These sections in order:
 
 # 2. My Code: 
 
-- PR Link: 
+- PR Link: https://github.com/preipolska3398-code/SDSU-Class-Cart-Visualizer/pull/108
+
 
 # 3. My Tests: links to your tests, each with the acceptance criterion it checks, and your before and after screenshots embedded
 
@@ -21,7 +22,7 @@ Your full name and team number as the heading. These sections in order:
 
 # 4. Full Suite: 
 
-Full Suite Screenshot
+Full Suite Screenshot (../../docs/FINAL/screenshots/mehla_abebe_test_full_suite.png)
 
 # 5. My Risk: the risk ID, whether the trigger fired, what you did, and its final status
 MA[R2] - There were no triggers fired. Since tests have not been written for classes with small time gaps, I have 
@@ -31,7 +32,7 @@ problem should not occur however a mitigative test would still be beneficial in 
 - **Final status:** Watching
 
 MA[R1] - Considering it was a business risk, the team decided to move on with the feature as it would still provide information to students through a popup before they click enroll. The risk has been closed.
- 
+
 - **Final status:** Closed
 
 # 6. AI disclosure note, if a tool helped you build, test, or debug
