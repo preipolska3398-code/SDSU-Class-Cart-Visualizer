@@ -118,32 +118,20 @@ function scrapeEnrolledClassesFromDom() {
             .replace(/\s+/g, " ")
             .trim();
 
+        const days = text.match(/Days:\s*(.*?)\s*Times:/i)?.[1] || "";
+        const rawTimes = text.match(/Times:\s*(.*?)\s*Room/i)?.[1] || "";
+        // Strip trailing hybrid async segments like "Days: Asynchronous Times: Asynchronous"
+        const times = rawTimes.replace(/\s*Days:.*$/i, "").trim();
+
         const className = courseHeadings[index]
             ? courseHeadings[index].textContent.replace("Class Details -", "").trim()
             : `Enrolled Class ${index + 1}`;
-
-        // Match every Days: ... Times: ... Room segment (handles hybrid + async parts)
-        const meetingMatches = [
-            ...text.matchAll(/Days:\s*(.*?)\s*Times:\s*(.*?)\s*Room\b/gi)
-        ];
-
-        const meetings = meetingMatches
-            .map((match) => {
-                const rawDays = (match[1] || "").trim();
-                const rawTimes = (match[2] || "").trim();
-
-                if (/asynchronous|tba|to\s*be\s*announced/i.test(`${rawDays} ${rawTimes}`)) {
-                    return "";
-                }
-
-                const normalizedDays = normalizeDayNames(rawDays);
-                return `${normalizedDays}\n${rawTimes}`.trim();
-            })
-            .filter(Boolean);
+        const normalizedDays = normalizeDayNames(days);
+        const schedule = `${normalizedDays}\n${times}`.trim();
 
         enrolled.push({
             className: className,
-            schedule: meetings.join("\n")
+            schedule: schedule
         });
     });
 
@@ -245,7 +233,8 @@ if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage)
             if (request.action === "requestData") {
                 const classes = getShoppingCartClasses();
 
-                if (classes.length === 0 && window !== window.top) {
+                // Only the frame containing the shopping cart table should respond
+                if (classes.length === 0) {
                     return false;
                 }
 
