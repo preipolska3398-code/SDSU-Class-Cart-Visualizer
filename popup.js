@@ -68,6 +68,20 @@ document.addEventListener("DOMContentLoaded", () => {
                         professor.textContent =
                             "Professor: " + course.professor;
 
+                        const conflictResult =
+                            course.conflictResult;
+
+                        const conflictWarningText =
+                            createConflictWarning(course, conflictResult);
+
+                        if (conflictWarningText) {
+                            const warning = document.createElement("p");
+                            warning.className = "conflict-warning";
+                            warning.textContent = conflictWarningText;
+
+                            courseDiv.appendChild(warning);
+                        }
+
                         courseDiv.appendChild(className);
 
                         if (course.schedule) {
@@ -86,14 +100,13 @@ document.addEventListener("DOMContentLoaded", () => {
                             note.textContent = scheduleNote;
                             courseDiv.appendChild(note);
                         }
-                       
+
                         if (course.room) {
                             const room = document.createElement("p");
                             room.className = "room";
                             room.textContent = "Room: " + course.room;
                             courseDiv.appendChild(room);
                         }
-                        
 
                         if (course.seats) {
                             const seats = document.createElement("p");
@@ -138,10 +151,9 @@ document.addEventListener("DOMContentLoaded", () => {
                                 if (
                                     chrome.runtime.lastError
                                 ) {
-                                   console.error(
+                                    console.error(
                                         chrome.runtime.lastError
                                     );
-                                
 
                                     showSearchLink(
                                         courseDiv,
@@ -255,4 +267,30 @@ function showSearchLink(
         "Search Rate My Professors";
 
     courseDiv.appendChild(link);
+}
+
+function createConflictWarning(cartCourse, conflictResult) {
+    if (!conflictResult) {
+        return "";
+    }
+
+    // Show any confirmed conflict even if another enrolled class had an uncheckable/async part
+    if (Array.isArray(conflictResult.conflicts) && conflictResult.conflicts.length > 0) {
+        const conflictingCourse = conflictResult.conflicts[0];
+
+        return (
+            "WARNING: SCHEDULE CONFLICT WITH ENROLLED CLASS: " +
+            conflictingCourse.className + " (" +
+            conflictingCourse.schedule +
+            ")"
+        );
+    }
+
+    return "";
+}
+
+if (typeof module !== "undefined") {
+    module.exports = {
+        createConflictWarning
+    };
 }

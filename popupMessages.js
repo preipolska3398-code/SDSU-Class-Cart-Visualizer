@@ -38,7 +38,7 @@ function getEnrolledStatusMessage(enrolledClasses) {
 function getScheduleNote(schedule) {
     const text = (schedule || "").trim();
 
-    if (!/\bTBA\b|to be announced/i.test(text)) {
+    if (!/\bTBA\b|to\s*be\s*announced/i.test(text)) {
         return "";
     }
 

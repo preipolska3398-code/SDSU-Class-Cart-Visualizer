@@ -58,6 +58,19 @@ The extension gets the professor name from the SDSU page, searches Rate My Profe
 2. Open a terminal in the repository root, beside `package.json`.
 3. Run `npm test` to run every JavaScript test in `tests/`, including the original Part 6 test and the Issue #76 regression tests.
 
+# How to run the new feature
+1. Open my.SDSU and sign in.
+2. Navigate to Manage Classes → View My Classes.
+3. Select Show Enrolled Classes and confirm that your enrolled courses are visible.
+4. In the same browser tab, click the Aztec Schedule Sync extension once. This loads and saves the enrolled-class schedules.
+5. Navigate to the Shopping Cart page without changing browser tabs.
+6. Refresh the Shopping Cart page.
+7. Click the Aztec Schedule Sync extension again.
+8. Review the course cards in the popup:
+   - A red warning appears when a shopping-cart class conflicts with an enrolled class.
+   - Classes with TBA meeting times display a message explaining that the schedule cannot be fully checked.
+   - Classes without conflicts display normally.
+   
 ## Bugs/Improvements
 
 - Sometimes when only the first initial of the professor is provided on the sdsu page, the search will fail in Rate My Professor.
