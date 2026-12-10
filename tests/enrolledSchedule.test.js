@@ -108,11 +108,11 @@ describe("Issue #96: Enrolled schedule scraping (content.js)", () => {
         assert.deepEqual(enrolled, [
             {
                 className: "CS 420 - Advanced Programming Languages",
-                schedule: "MW 10:00AM - 11:15AM"
+                schedule: "MW\n10:00AM - 11:15AM"
             },
             {
                 className: "STAT 250 - Statistical Principles",
-                schedule: "TuTh 2:00PM - 3:15PM"
+                schedule: "TuTh\n2:00PM - 3:15PM"
             }
         ]);
 
@@ -129,7 +129,7 @@ describe("Issue #96: Enrolled schedule scraping (content.js)", () => {
 
     it("TC-96-03: returns cached enrolled classes when viewing Shopping Cart page", () => {
         const previouslyScraped = [
-            { className: "CS 420", schedule: "MW 10:00AM - 11:15AM" }
+            { className: "CS 420", schedule: "MW\n10:00AM - 11:15AM" }
         ];
         setupMockEnvironment({
             rows: [],
