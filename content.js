@@ -18,6 +18,17 @@ function formatScheduleText(rawSchedule) {
     return scheduleText;
 }
 
+function normalizeDayNames(dayText) {
+    return dayText
+        .replace(/\bMonday\b|Mo/gi, "M")
+        .replace(/\bTuesday\b|Tu/gi, "Tu")
+        .replace(/\bWednesday\b|We/gi, "W")
+        .replace(/\bThursday\b|Th/gi, "Th")
+        .replace(/\bFriday\b|Fr/gi, "F")
+        .replace(/\s+/g, "")
+        .trim();
+}
+
 function getShoppingCartClasses() {
     const classes = [];
 
@@ -79,73 +90,83 @@ function getShoppingCartClasses() {
 
     return classes;
 }
-function normalizeDayNames(dayText) {
-    return dayText
-        .replace(/\bMonday\b/gi, "M")
-        .replace(/\bTuesday\b/gi, "Tu")
-        .replace(/\bWednesday\b/gi, "W")
-        .replace(/\bThursday\b/gi, "Th")
-        .replace(/\bFriday\b/gi, "F")
-        .replace(/\s+/g, "")
-        .trim();
-}
 
-function getEnrolledClasses() {
-    
+function scrapeEnrolledClassesFromDom() {
     const enrolledCourseElements = [
-    ...document.querySelectorAll('[id*="STDNT_ENRL_SSVW$"]')
+        ...document.querySelectorAll('[id*="STDNT_ENRL_SSVW$"]')
     ].filter((element) =>
+        typeof element?.id === "string" &&
         element.id.includes("divSTDNT_ENRL_SSVW$") &&
         !element.id.includes("$grid$") &&
         !element.id.includes("_row_")
     );
 
     const courseHeadings = [
-    ...document.querySelectorAll("h3.ps_grid-title")
+        ...document.querySelectorAll("h3.ps_grid-title")
     ].filter((heading) =>
-        heading.textContent.trim().startsWith("Class Details -")
+        heading?.textContent?.trim().startsWith("Class Details -")
     );
 
-    if (enrolledCourseElements.length > 0) {
-        const enrolled = [];
-
-        enrolledCourseElements.forEach((courseElement, index) => {
-    
-           const text = courseElement.textContent
-            .replace(/\s+/g, " ").trim();
-
-            const days = text.match(/Days:\s*(.*?)\s*Times:/i)?.[1] || "";
-
-            
-            const times = text.match(/Times:\s*(.*?)\s*Room/i)?.[1] || "";
-            const className = courseHeadings[index]
-            .textContent
-            .replace("Class Details -", "")
-            .trim();
-            const normalizedDays = normalizeDayNames(days);
-            const schedule = `${normalizedDays}\n${times}`.trim();
-        
-            enrolled.push({
-                className: className,
-                schedule: schedule
-            });
-        });
-
-        try {
-            if (typeof sessionStorage !== "undefined") {
-                sessionStorage.setItem(
-                    ENROLLED_STORAGE_KEY,
-                    JSON.stringify(enrolled)
-                );
-            }
-        } catch (error) {
-            console.error("Could not cache enrolled classes:", error);
-        }
-
-        return enrolled;
+    if (enrolledCourseElements.length === 0) {
+        return null;
     }
 
-    // If the student is on the Shopping Cart tab, load previously cached enrolled classes
+    const enrolled = [];
+
+    enrolledCourseElements.forEach((courseElement, index) => {
+        const text = courseElement.textContent
+            .replace(/\s+/g, " ")
+            .trim();
+
+        const days = text.match(/Days:\s*(.*?)\s*Times:/i)?.[1] || "";
+        const rawTimes = text.match(/Times:\s*(.*?)\s*Room/i)?.[1] || "";
+        // Strip trailing hybrid async segments like "Days: Asynchronous Times: Asynchronous"
+        const times = rawTimes.replace(/\s*Days:.*$/i, "").trim();
+
+        const className = courseHeadings[index]
+            ? courseHeadings[index].textContent.replace("Class Details -", "").trim()
+            : `Enrolled Class ${index + 1}`;
+        const normalizedDays = normalizeDayNames(days);
+        const schedule = `${normalizedDays}\n${times}`.trim();
+
+        enrolled.push({
+            className: className,
+            schedule: schedule
+        });
+    });
+
+    return enrolled;
+}
+
+function saveEnrolledClasses(enrolled) {
+    try {
+        if (typeof sessionStorage !== "undefined") {
+            sessionStorage.setItem(
+                ENROLLED_STORAGE_KEY,
+                JSON.stringify(enrolled)
+            );
+        }
+    } catch (error) {
+        console.error("Could not cache enrolled classes in sessionStorage:", error);
+    }
+
+    try {
+        if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+            chrome.storage.local.set({ [ENROLLED_STORAGE_KEY]: enrolled });
+        }
+    } catch (error) {
+        console.error("Could not cache enrolled classes in chrome.storage:", error);
+    }
+}
+
+function getEnrolledClasses() {
+    const scraped = scrapeEnrolledClassesFromDom();
+
+    if (scraped !== null) {
+        saveEnrolledClasses(scraped);
+        return scraped;
+    }
+
     try {
         if (typeof sessionStorage !== "undefined") {
             const cached = sessionStorage.getItem(ENROLLED_STORAGE_KEY);
@@ -163,22 +184,75 @@ function getEnrolledClasses() {
     return null;
 }
 
+async function resolveEnrolledClasses() {
+    const syncResult = getEnrolledClasses();
+    if (syncResult !== null) {
+        return syncResult;
+    }
+
+    if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+        return new Promise((resolve) => {
+            chrome.storage.local.get([ENROLLED_STORAGE_KEY], (items) => {
+                const stored = items?.[ENROLLED_STORAGE_KEY];
+                resolve(Array.isArray(stored) ? stored : null);
+            });
+        });
+    }
+
+    return null;
+}
+
+if (typeof module === "undefined" && typeof document !== "undefined") {
+    const cacheIfEnrolledVisible = () => {
+        getEnrolledClasses();
+    };
+
+    if (document.readyState !== "loading") {
+        cacheIfEnrolledVisible();
+    } else {
+        document.addEventListener("DOMContentLoaded", cacheIfEnrolledVisible);
+    }
+
+    if (typeof MutationObserver !== "undefined") {
+        const observer = new MutationObserver(() => {
+            if (document.querySelector('[id*="divSTDNT_ENRL_SSVW$"]')) {
+                cacheIfEnrolledVisible();
+            }
+        });
+
+        observer.observe(document.documentElement, {
+            childList: true,
+            subtree: true
+        });
+    }
+}
+
 if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage) {
     chrome.runtime.onMessage.addListener(
         (request, sender, sendResponse) => {
             if (request.action === "requestData") {
                 const classes = getShoppingCartClasses();
-                const enrolledClasses = getEnrolledClasses();
-                const classesWithConflicts = classes.map((course) => ({
-                ...course,
-                conflictResult: checkCourseConflicts( course,
-                    enrolledClasses
-                )
-                }));
 
-                console.log("SHOPPING CART CLASSES:", classes);
-                console.log("ENROLLED CLASSES:", enrolledClasses);
-                sendResponse({ data: classesWithConflicts, enrolledClasses });
+                // Only the frame containing the shopping cart table should respond
+                if (classes.length === 0) {
+                    return false;
+                }
+
+                resolveEnrolledClasses().then((enrolledClasses) => {
+                    const conflictChecker =
+                        typeof checkCourseConflicts === "function"
+                            ? checkCourseConflicts
+                            : () => ({ checkable: false, conflicts: [] });
+
+                    const classesWithConflicts = classes.map((course) => ({
+                        ...course,
+                        conflictResult: conflictChecker(course, enrolledClasses)
+                    }));
+
+                    sendResponse({ data: classesWithConflicts, enrolledClasses });
+                });
+
+                return true;
             }
         }
     );

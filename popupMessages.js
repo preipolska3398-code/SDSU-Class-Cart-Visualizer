@@ -38,7 +38,7 @@ function getEnrolledStatusMessage(enrolledClasses) {
 function getScheduleNote(schedule) {
     const text = (schedule || "").trim();
 
-    if (!/\bTBA\b|to be announced/i.test(text)) {
+    if (!/\bTBA\b|to\s*be\s*announced/i.test(text)) {
         return "";
     }
 
@@ -48,7 +48,7 @@ function getScheduleNote(schedule) {
         return "Part of this meeting time is TBA, so that part can't be checked for conflicts.";
     }
 
-    return  "Meeting time is TBA, so this class can't be checked for conflicts.";
+    return "Meeting time is TBA, so this class can't be checked for conflicts.";
 }
 
 //lets the Node tests load this file (Chrome ignores this line)

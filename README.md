@@ -41,7 +41,11 @@ The extension gets the professor name from the SDSU page, searches Rate My Profe
 3. Turn on **Developer mode**.
 4. Click **Load unpacked**.
 5. Select the project folder.
-6. Open the SDSU shopping cart and click the extension.
+6. Sign in to my.SDSU and open **My Class Schedule** to load your enrolled classes.
+7. Open your **Shopping Cart** in the same browser tab and click the extension icon.
+8. Review the classes in the popup. The conflict-checking feature is intended to
+   warn you when a cart class overlaps an enrolled class. Meeting times that are
+   TBA or cannot be read cannot be reliably checked are also warned.
 
 - If you work on branches and need to test things, you should go to the chrome://extensions again and relaod the extension to make sure it is updated. After that you also need to reopen the sdsu website (reload is not enough).
 
