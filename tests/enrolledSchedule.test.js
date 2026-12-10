@@ -68,17 +68,41 @@ function setupMockEnvironment({ rows = [], headers = ["Class", "Schedule", "Room
         return courseEl;
     });
 
+    const componentElements = rows.map((rowData, index) =>
+        createMockElement({
+            id: `win14divSTDNT_ENRL_SSVW$${index}`,
+
+            textContent:
+                `Component Details - ${rowData.className} ` +
+                `Days: ${rowData.days} ` +
+                `Times: ${rowData.time} ` +
+                `Room Test Room`
+        })
+    );
+
+    const headingElements = rows.map((rowData) =>
+        createMockElement({
+            textContent: `Class Details - ${rowData.className}`
+    })
+    );
+
     global.document = {
-        querySelectorAll(selector) {
-            if (selector.includes("DERIVED_REGFRM1_DESCR20$")) {
-                return courseElements;
-            }
-            return [];
-        },
-        getElementById() {
-            return null;
+    querySelectorAll(selector) {
+        if (selector.includes("STDNT_ENRL_SSVW$")) {
+            return componentElements;
         }
-    };
+
+        if (selector === "h3.ps_grid-title") {
+            return headingElements;
+        }
+
+        return [];
+    },
+
+    getElementById() {
+        return null;
+    }
+};
 }
 
 describe("Issue #96: Enrolled schedule scraping (content.js)", () => {
@@ -92,13 +116,13 @@ describe("Issue #96: Enrolled schedule scraping (content.js)", () => {
             rows: [
                 {
                     className: "CS 420 - Advanced Programming Languages",
-                    schedule: "MW 10:00AM - 11:15AM",
-                    room: "GMCS 314"
+                    days: "MW",
+                    time: "10:00AM - 11:15AM"
                 },
                 {
                     className: "STAT 250 - Statistical Principles",
-                    schedule: "TuTh 2:00PM - 3:15PM",
-                    room: "EBA 341"
+                    days: "TuTh",
+                    time: "2:00PM - 3:15PM"
                 }
             ]
         });

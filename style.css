@@ -15,10 +15,10 @@ h1 {
     letter-spacing: 0.02em;
     text-transform: uppercase;
 
-    color: red;
+    color: rgb(6, 82, 34);
 
     padding-bottom: 8px;
-    border-bottom: 2px solid red;
+    border-bottom: 2px solid rgb(6, 82, 34);
 }
 
 p {
@@ -52,4 +52,14 @@ p {
 
 .professor-matches li {
     margin: 6px 0;
+}
+.conflict-warning
+{
+    color: red;
+    font-weight: bold;
+}
+.tba-warning {
+    color: rgb(215, 118, 7);
+    font-weight: bold;
+    margin: 8px 0;
 }

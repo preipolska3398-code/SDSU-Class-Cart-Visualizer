@@ -43,7 +43,7 @@ const row = {
         // Hybrid schedule with two parts separated by a newline
         {
             textContent:
-                "Monday Wednesday\n4:00PM to 5:15PM"
+              "MW\n4:00PM to 5:15PM"
         },
 
         { textContent: "Open seats 43 of 80" },
@@ -98,7 +98,7 @@ test("keeps schedule day and time parts on separate lines", () => {
     // Check that the schedule contains the expected line break
     assert.strictEqual(
         schedule,
-        "Monday Wednesday\n4:00PM to 5:15PM"
+        "MW\n4:00PM to 5:15PM"
     );
 
     // Confirm that the schedule includes a newline character

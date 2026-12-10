@@ -30,6 +30,7 @@
       ],
 
       "js": [
+        "scheduleConflict.js",
         "content.js"
       ],
 

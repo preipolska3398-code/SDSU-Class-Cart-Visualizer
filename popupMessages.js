@@ -48,7 +48,7 @@ function getScheduleNote(schedule) {
         return "Part of this meeting time is TBA, so that part can't be checked for conflicts.";
     }
 
-    return "Meeting time is TBA, so this class can't be checked for conflicts.";
+    return  "Meeting time is TBA, so this class can't be checked for conflicts.";
 }
 
 //lets the Node tests load this file (Chrome ignores this line)

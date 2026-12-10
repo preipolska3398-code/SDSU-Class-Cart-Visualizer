@@ -48,6 +48,10 @@ function getShoppingCartClasses() {
             scheduleText = formatScheduleText(
                 row?.cells?.[scheduleIndex]?.textContent || ""
             );
+            scheduleText = scheduleText.replace(
+                /^([^\n]+)/,
+                (dayText) => normalizeDayNames(dayText)
+            );
         }
 
         let roomText = "";
@@ -75,37 +79,55 @@ function getShoppingCartClasses() {
 
     return classes;
 }
+function normalizeDayNames(dayText) {
+    return dayText
+        .replace(/\bMonday\b/gi, "M")
+        .replace(/\bTuesday\b/gi, "Tu")
+        .replace(/\bWednesday\b/gi, "W")
+        .replace(/\bThursday\b/gi, "Th")
+        .replace(/\bFriday\b/gi, "F")
+        .replace(/\s+/g, "")
+        .trim();
+}
 
 function getEnrolledClasses() {
-    const enrolledCourseElements = document.querySelectorAll(
-        '[id^="DERIVED_REGFRM1_DESCR20$"], [id^="STDNT_ENRL_SSV2_DESCR$"]'
+    
+    const enrolledCourseElements = [
+    ...document.querySelectorAll('[id*="STDNT_ENRL_SSVW$"]')
+    ].filter((element) =>
+        element.id.includes("divSTDNT_ENRL_SSVW$") &&
+        !element.id.includes("$grid$") &&
+        !element.id.includes("_row_")
+    );
+
+    const courseHeadings = [
+    ...document.querySelectorAll("h3.ps_grid-title")
+    ].filter((heading) =>
+        heading.textContent.trim().startsWith("Class Details -")
     );
 
     if (enrolledCourseElements.length > 0) {
         const enrolled = [];
 
         enrolledCourseElements.forEach((courseElement, index) => {
-            const row = courseElement.closest("tr");
-            const headers = Array.from(
-                row?.closest("table")?.querySelectorAll("th") || []
-            );
-            const scheduleIndex = headers.findIndex((header) =>
-                /day|time|schedule/i.test(header.textContent)
-            );
-            const fallbackScheduleEl = document.getElementById(
-                `MTG_SCHED$${index}`
-            );
+    
+           const text = courseElement.textContent
+            .replace(/\s+/g, " ").trim();
 
-            let rawSchedule = "";
-            if (scheduleIndex >= 0) {
-                rawSchedule = row?.cells?.[scheduleIndex]?.textContent || "";
-            } else if (fallbackScheduleEl) {
-                rawSchedule = fallbackScheduleEl.textContent || "";
-            }
+            const days = text.match(/Days:\s*(.*?)\s*Times:/i)?.[1] || "";
 
+            
+            const times = text.match(/Times:\s*(.*?)\s*Room/i)?.[1] || "";
+            const className = courseHeadings[index]
+            .textContent
+            .replace("Class Details -", "")
+            .trim();
+            const normalizedDays = normalizeDayNames(days);
+            const schedule = `${normalizedDays}\n${times}`.trim();
+        
             enrolled.push({
-                className: courseElement.textContent.trim(),
-                schedule: formatScheduleText(rawSchedule)
+                className: className,
+                schedule: schedule
             });
         });
 
@@ -147,9 +169,16 @@ if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage)
             if (request.action === "requestData") {
                 const classes = getShoppingCartClasses();
                 const enrolledClasses = getEnrolledClasses();
+                const classesWithConflicts = classes.map((course) => ({
+                ...course,
+                conflictResult: checkCourseConflicts( course,
+                    enrolledClasses
+                )
+                }));
+
                 console.log("SHOPPING CART CLASSES:", classes);
                 console.log("ENROLLED CLASSES:", enrolledClasses);
-                sendResponse({ data: classes, enrolledClasses });
+                sendResponse({ data: classesWithConflicts, enrolledClasses });
             }
         }
     );
